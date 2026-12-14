@@ -316,7 +316,7 @@ function normGsm(v){let d=v.replace(/[^\d+]/g,"");if(d.startsWith("00"))d="+"+d.
 document.querySelectorAll(".org").forEach(e=>e.textContent=CFG.org);
 document.querySelectorAll(".addr").forEach(e=>e.textContent=CFG.addr);
 document.querySelectorAll(".mail").forEach(e=>e.textContent=CFG.mail);
-$("#i-addr").textContent=CFG.org+", "+CFG.addr+". Breng je fiets naar het fietsatelier.";
+$("#i-addr").textContent=CFG.org+", "+CFG.addr+". Breng je fiets naar het fietsatelier in lokaal R117.";
 $("#i-hours").textContent="Maandag en woensdag van 18:45 tot 21:45, zaterdag van "+CFG.start[6]+" tot "+CFG.end[6]+". Breng je fiets bij het begin van de les en haal hem op het einde weer op. Reserveren kan tot 24 uur voor de les.";
 $("#probs").innerHTML=PROBS.map(([k,l,svg])=>`<label class="prob"><input type="checkbox" name="prob" value="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${svg}</svg>${l}</label>`).join("");
 const BRAKES=[
@@ -459,7 +459,7 @@ $("#form").addEventListener("submit",async e=>{e.preventDefault();$("#e-submit")
     const r=await store.book(sel,hashes,data,capFor(sel));
     if(r.code==="full"){$("#e-submit").textContent="Net volzet geraakt. Kies een andere lesdag.";}
     else if(r.code==="week"){$("#e-submit").textContent="Met dit e-mailadres of gsm-nummer is deze week al een fiets ingeschreven. Kies een lesdag in een andere week.";}
-    else{const d=sel;$("#doneBox").innerHTML=`<div class="done"><h2>Gereserveerd!</h2><p>Je fiets staat ingepland op <b>${esc(nice(d))}</b>. Breng hem ${esc(dropTxt(d)[0])} naar het fietsatelier en haal hem ${esc(dropTxt(d)[1])} weer op. Noteer deze gegevens, want je krijgt geen automatische e-mail.</p><p class="sample">Reservatiecode: ${esc(r.id.slice(-6).toUpperCase())}</p></div>`;
+    else{const d=sel;$("#doneBox").innerHTML=`<div class="done"><h2>Gereserveerd!</h2><p>Je fiets staat ingepland op <b>${esc(nice(d))}</b>. Breng hem ${esc(dropTxt(d)[0])} naar het fietsatelier (lokaal R117) en haal hem ${esc(dropTxt(d)[1])} weer op. Noteer deze gegevens, want je krijgt geen automatische e-mail.</p><p class="sample">Reservatiecode: ${esc(r.id.slice(-6).toUpperCase())}</p></div>`;
       $("#form").reset();toggleBrakes();toggleTires();sel=null;photo=null;$("#pimg").hidden=true;$("#pinfo").textContent="Een foto helpt ons om het werk in te schatten.";summary();drawCal();loadMine();$("#doneBox").scrollIntoView({behavior:"smooth"})}
   }catch(err){$("#e-submit").textContent=err?.code==="quota_exceeded"?"De opslag is vol. Laat het de lesgever weten.":"Reserveren lukte niet. Probeer het opnieuw."}
   finally{btn.disabled=false;btn.textContent="Reservatie bevestigen"}});
