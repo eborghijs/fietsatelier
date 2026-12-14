@@ -225,7 +225,9 @@ $("#closeDay").onclick=()=>{const c=cfg.closed.includes(day);cfg={...cfg,closed:
 $("#print").onclick=()=>window.print();
 $("#reload").onclick=()=>loadAll(false);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("#app").hidden)loadAll(false)});
-boot().catch(()=>showLogin("Verbinding met de database mislukt. Probeer later opnieuw."));
+const hp=new URLSearchParams(location.hash.slice(1)+"&"+location.search.slice(1)),herr=hp.get("error_code")||hp.get("error");
+if(herr)history.replaceState(null,"",location.pathname);
+boot().then(()=>{if(herr&&!$("#loginForm").hidden)$("#lErr").textContent=herr==="otp_expired"?"Deze inloglink is verlopen of al gebruikt. Vraag een nieuwe link aan en open alleen de nieuwste.":"Inloggen via de link lukte niet ("+herr+"). Vraag een nieuwe link aan."}).catch(()=>showLogin("Verbinding met de database mislukt. Probeer later opnieuw."));
 }
 }
 </script>
