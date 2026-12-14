@@ -121,7 +121,7 @@ input[type=email],input[type=password],input[type=number],select{width:100%;font
 {
 const SUPABASE_URL="https://gqfnycputssfljgfvinz.supabase.co",SUPABASE_KEY="sb_publishable_F5B_f_aAaMjaGYwy5AaPwA_76FppZX0";
 const LESDAGEN=[1,3,6],START={1:"18:45",3:"18:45",6:"09:00"},KEEP_DAYS=7,DEF_MAX=6;
-const PROBS={band:"Platte band",remmen:"Remmen afstellen",versnelling:"Versnellingen",ketting:"Ketting",verlichting:"Verlichting",bouten:"Losse bouten",zadel:"Zadel of stuur",wiel:"Wiel / spaak",onderhoud:"Onderhoudsbeurt",andere:"Andere"};
+const PROBS={banden:"Banden","band-plat":"Platte band","band-versleten":"Versleten band",remmen:"Remmen",versnelling:"Versnelling",verlichting:"Verlichting",onderhoud:"Kleine onderhoudsbeurt",andere:"Andere",band:"Platte band",ketting:"Ketting",bouten:"Losse bouten",zadel:"Zadel of stuur",wiel:"Wiel / spaak"};
 const BRAKES={v:"V-brake","zijtrek":"Zijtrekrem",cantilever:"Cantilever","schijf-kabel":"Schijfrem kabel","schijf-hydro":"Schijfrem hydraulisch",trommel:"Trommel/rollerbrake",terugtrap:"Terugtraprem",onbekend:"Remtype onbekend"};
 const STATUS=[["gepland","Gepland"],["binnen","Binnen"],["hersteld","Hersteld"],["opgehaald","Opgehaald"]];
 const $=s=>document.querySelector(s);
@@ -195,7 +195,7 @@ function card(r){const s=r.status||"gepland",tel=String(r.gsm||"").replace(/[^\d
     <div>
       <h3><span class="printonly check" style="display:none"></span>${esc(r.name)}</h3>
       <div class="contact"><a href="tel:${esc(tel)}">${esc(r.gsm)}</a><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></div>
-      <div>${(r.problems||[]).map(p=>`<span class="tag">${esc(PROBS[p]||p)}</span>`).join("")}${(r.brakes||[]).map(b=>`<span class="tag rem">Rem: ${esc(BRAKES[b]||b)}</span>`).join("")}</div>
+      <div>${(r.problems||[]).filter(p=>!(p==="banden"&&(r.problems||[]).some(x=>x.startsWith("band-")))).map(p=>`<span class="tag">${esc(p.startsWith("band-")?"Banden: "+(PROBS[p]||p):PROBS[p]||p)}</span>`).join("")}${(r.brakes||[]).map(b=>`<span class="tag rem">Rem: ${esc(BRAKES[b]||b)}</span>`).join("")}</div>
       ${r.description?`<p class="desc">${esc(r.description)}</p>`:""}
       <div class="status">${STATUS.map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${s===k}">${l}</button>`).join("")}<button type="button" class="wipe" data-wipe>${armed===r.id?"Zeker? Tik opnieuw":"Gegevens wissen"}</button></div>
       <div class="code">Code ${esc(String(r.id).slice(-6).toUpperCase())} · status: ${esc(s)}</div>
