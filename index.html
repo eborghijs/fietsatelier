@@ -203,7 +203,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p class="err" id="e-submit" style="color:#ffb4ab"></p>
       </div>
       <div class="notice" id="mode" hidden></div>
-      <div class="notice" id="loginBox" hidden><strong>Inloggen als beheerder</strong><p class="sample">Je krijgt een inloglink per e-mail.</p><input type="email" id="loginMail" autocomplete="email" placeholder="jouw e-mailadres" style="max-width:280px"> <button type="button" class="btn" id="loginBtn">Stuur inloglink</button> <span class="sample" id="loginMsg"></span></div>
       <div class="notice" id="mineBox" hidden><strong>Mijn reservaties</strong><div class="mine" id="mine"></div></div>
     </aside>
   </div>
@@ -271,7 +270,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<footer class="band"><div class="wrap"><span><span class="org"></span> · opleiding fietshersteller</span><span><a href="#privacy">Privacy</a> · <a href="#aansprakelijkheid">Voorwaarden</a> · <a href="#" id="loginLink">Beheer</a> · <span class="mail"></span></span></div></footer>
+<footer class="band"><div class="wrap"><span><span class="org"></span> · opleiding fietshersteller</span><span><a href="#privacy">Privacy</a> · <a href="#aansprakelijkheid">Voorwaarden</a> · <a href="/admin" id="loginLink">Beheer</a> · <span class="mail"></span></span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -500,14 +499,9 @@ try{new QRCode($("#qrbox"),{text:CFG.url,width:320,height:320,colorDark:"#12304f
   const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   let session=null;
   try{session=(await sb.auth.getSession()).data.session;
-    if(session&&!session.user.is_anonymous){const{data}=await sb.rpc("is_admin");isAdmin=!!data}}catch{}
+  }catch{}
   const link=$("#loginLink");
-  if(session&&!session.user.is_anonymous){link.textContent="Uitloggen";link.onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.href=location.pathname}}
-  else link.onclick=e=>{e.preventDefault();$("#loginBox").hidden=false;$("#loginBox").scrollIntoView({behavior:"smooth",block:"center"});$("#loginMail").focus()};
-  $("#loginBtn").onclick=async()=>{const m=$("#loginMail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){$("#loginMsg").textContent="Vul een geldig e-mailadres in.";return}
-    $("#loginBtn").disabled=true;const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
-    $("#loginBtn").disabled=false;$("#loginMsg").textContent=error?"Versturen lukte niet. Probeer het later opnieuw.":"Kijk in je mailbox en klik op de link."};
-  if(session&&!session.user.is_anonymous&&!isAdmin){$("#mode").hidden=false;$("#mode").textContent="Je bent ingelogd, maar dit e-mailadres staat niet in de lijst met beheerders."}
+  link.href="/admin";
   start(sbStore(sb,session,isAdmin));
   if(isAdmin){$("#admin").classList.add("on");try{await store.purge()}catch{}queueAdmin()}
 })();

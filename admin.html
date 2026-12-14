@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12304f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier beheer">
+<title>Beheer fietsatelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0e1a28);--panel:light-dark(#fff,#152638);--ink:light-dark(#12304f,#eef2f6);--soft:light-dark(#4b5d72,#a9b8c8);--line:light-dark(#d9dde3,#2a3d52);--navy:#12304f;--yel:#ffdf3d;--red:#e8473b;--green:#1f8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+a{color:inherit}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font:700 26px/1 Kalam,cursive}
+header h1 span{background:var(--yel);color:var(--navy);padding:2px 10px;border-radius:4px}
+main{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.btn{font:500 15px Lexend,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn.main{background:var(--yel);color:var(--navy);border-color:var(--yel);font-weight:700}
+.btn.light{background:#ffffff1a;color:#fff;border-color:#ffffff40}
+.btn:disabled{opacity:.6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.login{max-width:380px;margin:40px auto}
+.login h2{font:700 28px Kalam,cursive;margin:0 0 10px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input[type=email],input[type=password],input[type=number],select{width:100%;font:16px Lexend,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:8px 0 0}
+.muted{color:var(--soft);font-size:14px}
+.daybar{display:flex;gap:8px;align-items:center}
+.daybar select{flex:1}
+.daybar .btn{flex:none;width:48px;padding:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.stat{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.stat b{font-weight:700}
+.settings{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.settings label{margin:0 0 4px}
+.settings input{width:90px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px}
+.card[data-s=binnen]{border-left-color:var(--yel)}
+.card[data-s=hersteld]{border-left-color:var(--green)}
+.card[data-s=opgehaald]{border-left-color:var(--soft);opacity:.75}
+.card img{width:96px;height:96px;object-fit:cover;border-radius:10px;cursor:zoom-in;background:var(--bg)}
+.card .noimg{width:96px;height:96px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--soft);text-align:center}
+.card h3{margin:0;font-size:18px}
+.contact{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:15px;margin:2px 0 6px}
+.contact a{text-decoration:none;border-bottom:1px dotted}
+.tag{display:inline-block;background:var(--yel);color:var(--navy);border-radius:6px;padding:1px 8px;font-size:13px;margin:0 4px 4px 0;font-weight:500}
+.tag.rem{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.desc{margin:4px 0 8px;white-space:pre-wrap}
+.status{display:flex;gap:6px;flex-wrap:wrap}
+.status button{font:500 14px Lexend,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px}
+.status button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.status .wipe{margin-left:auto;color:var(--red);border-color:var(--red)}
+.code{font-size:12px;color:var(--soft)}
+.empty{text-align:center;padding:30px 10px;color:var(--soft)}
+#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;padding:16px}
+#zoom.on{display:grid}
+#zoom img{max-width:100%;max-height:100%;border-radius:10px}
+@media(max-width:520px){.card{grid-template-columns:72px minmax(0,1fr)}.card img,.card .noimg{width:72px;height:72px}.status .wipe{margin-left:0}}
+.printonly{display:none}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:12px}
+  header,.noprint,.status,#zoom{display:none!important}
+  .printonly{display:block}
+  main{padding:0;max-width:none}
+  .panel{border:0;padding:0}
+  .card{break-inside:avoid;border:1px solid #999;border-left:6px solid #999;grid-template-columns:70px minmax(0,1fr);padding:8px;margin-bottom:6px}
+  .card img,.card .noimg{width:70px;height:70px}
+  .card[data-s=opgehaald]{opacity:1}
+  .tag{border:1px solid #000;background:none}
+  .check{display:inline-block;width:14px;height:14px;border:1px solid #000;margin-right:6px;vertical-align:-2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fietsatelier <span>beheer</span></h1>
+  <div class="noprint" id="who" hidden><span class="muted" id="whoMail" style="color:#cdd8e4;margin-right:8px"></span><button class="btn light" id="logout" type="button">Uitloggen</button></div>
+</header>
+<main>
+  <form class="panel login" id="loginForm" hidden>
+    <h2>Inloggen</h2>
+    <p class="muted">Alleen voor de verantwoordelijken van het fietsatelier. Je krijgt een inloglink per e-mail.</p>
+    <label for="lMail">E-mailadres</label>
+    <input type="email" id="lMail" autocomplete="username" required>
+    <p class="err" id="lErr"></p>
+    <button class="btn main" type="submit" id="lBtn" style="width:100%">Stuur inloglink</button>
+    <p class="muted" id="lOk" style="margin-top:10px"></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="panel noprint">
+      <div class="daybar">
+        <button class="btn" type="button" id="prev" aria-label="Vorige lesdag">‹</button>
+        <select id="day" aria-label="Lesdag"></select>
+        <button class="btn" type="button" id="next" aria-label="Volgende lesdag">›</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="settings">
+        <div><label for="cap">Fietsen deze dag</label><input type="number" id="cap" min="0" max="20" inputmode="numeric"></div>
+        <div><label for="capDef">Standaard per lesdag</label><input type="number" id="capDef" min="0" max="20" inputmode="numeric"></div>
+        <button class="btn" type="button" id="closeDay"></button>
+        <button class="btn" type="button" id="print">Printen</button>
+        <button class="btn" type="button" id="reload">Vernieuwen</button>
+      </div>
+      <p class="muted" id="msg" style="margin:10px 0 0"></p>
+    </div>
+    <h2 class="printonly" id="printTitle"></h2>
+    <div id="list"></div>
+  </div>
+</main>
+<div id="zoom" role="dialog" aria-label="Foto"><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const SUPABASE_URL="https://gqfnycputssfljgfvinz.supabase.co",SUPABASE_KEY="sb_publishable_F5B_f_aAaMjaGYwy5AaPwA_76FppZX0";
+const LESDAGEN=[1,3,6],START={1:"18:45",3:"18:45",6:"09:00"},KEEP_DAYS=7,DEF_MAX=6;
+const PROBS={band:"Platte band",remmen:"Remmen afstellen",versnelling:"Versnellingen",ketting:"Ketting",verlichting:"Verlichting",bouten:"Losse bouten",zadel:"Zadel of stuur",wiel:"Wiel / spaak",onderhoud:"Onderhoudsbeurt",andere:"Andere"};
+const BRAKES={v:"V-brake","zijtrek":"Zijtrekrem",cantilever:"Cantilever","schijf-kabel":"Schijfrem kabel","schijf-hydro":"Schijfrem hydraulisch",trommel:"Trommel/rollerbrake",terugtrap:"Terugtraprem",onbekend:"Remtype onbekend"};
+const STATUS=[["gepland","Gepland"],["binnen","Binnen"],["hersteld","Hersteld"],["opgehaald","Opgehaald"]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>parse(s).toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"});
+const isLesdag=s=>LESDAGEN.includes(parse(s).getDay()===0?7:parse(s).getDay());
+
+if(!window.supabase){document.body.insertAdjacentHTML("beforeend",'<p class="empty">De beheerpagina kon niet laden. Controleer je internetverbinding.</p>');}
+else{
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cfg={closed:[],max:DEF_MAX,days:{}},counts={},rows=[],day=null,armed=null;
+const capFor=d=>Number.isInteger(cfg.days?.[d])?cfg.days[d]:cfg.max;
+const msg=t=>$("#msg").textContent=t||"";
+
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session||session.user.is_anonymous){showLogin();return}
+  const{data:admin}=await sb.rpc("is_admin");
+  if(!admin){await sb.auth.signOut();showLogin("Dit account heeft geen toegang tot het beheer.");return}
+  $("#loginForm").hidden=true;$("#app").hidden=false;$("#who").hidden=false;$("#whoMail").textContent=session.user.email||"";
+  sb.rpc("purge_old",{p_keep:KEEP_DAYS}).then(()=>{},()=>{});
+  await loadAll(true);
+}
+function showLogin(err){$("#app").hidden=true;$("#who").hidden=true;$("#loginForm").hidden=false;$("#lErr").textContent=err||""}
+
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#lErr").textContent="";$("#lBtn").disabled=true;
+  const{error}=await sb.auth.signInWithOtp({email:$("#lMail").value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
+  $("#lBtn").disabled=false;
+  if(error){$("#lErr").textContent="Versturen lukte niet. Probeer het over een minuut opnieuw.";return}
+  $("#lOk").textContent="Kijk in je mailbox en open de link op dit toestel."});
+$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function loadAll(pickDay){
+  const[c,b]=await Promise.all([sb.from("config").select("data").eq("id",1).maybeSingle(),sb.from("bookings").select("date")]);
+  if(b.error){msg("Laden mislukt. Probeer opnieuw.");return}
+  const d=c.data?.data||{};cfg={closed:Array.isArray(d.closed)?d.closed:[],max:Number.isInteger(d.max)?d.max:DEF_MAX,days:d.days&&typeof d.days==="object"?d.days:{}};
+  counts={};for(const r of b.data)counts[r.date]=(counts[r.date]||0)+1;
+  const today=iso(new Date());
+  if(pickDay||!day){const withBikes=Object.keys(counts).filter(x=>x>=today).sort();day=withBikes[0]||nextLesdag(today)}
+  $("#capDef").value=cfg.max;
+  fillDays();await loadDay();
+}
+function nextLesdag(from){let d=from;for(let i=0;i<8;i++){if(isLesdag(d))return d;d=addDays(d,1)}return from}
+function dayList(){const today=iso(new Date()),set=new Set(Object.keys(counts));
+  for(let i=-KEEP_DAYS;i<=56;i++){const d=addDays(today,i);if(isLesdag(d))set.add(d)}set.add(day);return[...set].sort()}
+function fillDays(){$("#day").innerHTML=dayList().map(d=>`<option value="${d}"${d===day?" selected":""}>${esc(nice(d))}${counts[d]?" · "+counts[d]+(counts[d]===1?" fiets":" fietsen"):""}${cfg.closed.includes(d)?" · geen les":""}</option>`).join("")}
+$("#day").onchange=e=>{day=e.target.value;loadDay()};
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+function step(k){const l=dayList(),i=l.indexOf(day)+k;if(i>=0&&i<l.length){day=l[i];$("#day").value=day;loadDay()}}
+
+async function loadDay(){
+  armed=null;msg("");$("#list").innerHTML='<p class="empty">Laden…</p>';
+  const{data,error}=await sb.from("bookings").select("*").eq("date",day).order("created_at");
+  if(error){$("#list").innerHTML='<p class="empty">Laden mislukt.</p>';return}
+  rows=data;draw();
+}
+function draw(){
+  const by=s=>rows.filter(r=>(r.status||"gepland")===s).length,closed=cfg.closed.includes(day);
+  $("#stats").innerHTML=`<span class="stat"><b>${rows.length}</b> / ${capFor(day)} fietsen</span>`+STATUS.map(([k,l])=>`<span class="stat">${l}: <b>${by(k)}</b></span>`).join("")+(closed?'<span class="stat" style="color:var(--red)">Geen les</span>':"");
+  $("#cap").value=capFor(day);$("#closeDay").textContent=closed?"Lesdag weer openen":"Geen les (sluiten)";
+  $("#printTitle").textContent="Fietsatelier · "+nice(day)+" · "+rows.length+(rows.length===1?" fiets":" fietsen");
+  $("#list").innerHTML=rows.length?rows.map(card).join(""):'<p class="empty">Nog geen fietsen ingeschreven voor deze lesdag.</p>';
+}
+function card(r){const s=r.status||"gepland",tel=String(r.gsm||"").replace(/[^\d+]/g,"");
+  return`<article class="card" data-s="${esc(s)}" data-id="${esc(r.id)}">
+    ${r.photo&&/^data:image\//.test(r.photo)?`<img src="${esc(r.photo)}" alt="Foto van de fiets van ${esc(r.name)}" data-zoom>`:'<div class="noimg">geen foto</div>'}
+    <div>
+      <h3><span class="printonly check" style="display:none"></span>${esc(r.name)}</h3>
+      <div class="contact"><a href="tel:${esc(tel)}">${esc(r.gsm)}</a><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></div>
+      <div>${(r.problems||[]).map(p=>`<span class="tag">${esc(PROBS[p]||p)}</span>`).join("")}${(r.brakes||[]).map(b=>`<span class="tag rem">Rem: ${esc(BRAKES[b]||b)}</span>`).join("")}</div>
+      ${r.description?`<p class="desc">${esc(r.description)}</p>`:""}
+      <div class="status">${STATUS.map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${s===k}">${l}</button>`).join("")}<button type="button" class="wipe" data-wipe>${armed===r.id?"Zeker? Tik opnieuw":"Gegevens wissen"}</button></div>
+      <div class="code">Code ${esc(String(r.id).slice(-6).toUpperCase())} · status: ${esc(s)}</div>
+    </div></article>`}
+
+$("#list").addEventListener("click",async e=>{
+  const t=e.target,c=t.closest(".card");
+  if(t.matches("[data-zoom]")){$("#zoom img").src=t.src;$("#zoom").classList.add("on");return}
+  if(!c)return;const id=c.dataset.id,r=rows.find(x=>x.id===id);if(!r)return;
+  if(t.dataset.st){const old=r.status;r.status=t.dataset.st;draw();
+    const{error}=await sb.from("bookings").update({status:r.status}).eq("id",id);
+    if(error){r.status=old;draw();msg("Status opslaan mislukt.")}return}
+  if(t.hasAttribute("data-wipe")){
+    if(armed!==id){armed=id;draw();return}
+    armed=null;t.disabled=true;const{error}=await sb.from("bookings").delete().eq("id",id);
+    if(error){msg("Wissen mislukt.");draw();return}
+    rows=rows.filter(x=>x.id!==id);counts[day]=Math.max(0,(counts[day]||1)-1);fillDays();draw();msg("Gegevens en foto gewist.")}
+});
+$("#zoom").onclick=()=>$("#zoom").classList.remove("on");
+
+async function saveCfg(ok){const{error}=await sb.from("config").upsert({id:1,data:cfg});msg(error?"Opslaan mislukt.":ok);fillDays();draw()}
+$("#cap").onchange=e=>{const v=Math.round(+e.target.value);if(!(v>=0&&v<=20)){draw();return}
+  if(v<rows.length){msg("Er zijn al "+rows.length+" fietsen ingeschreven. Kies minstens "+rows.length+".");draw();return}
+  const d={...cfg.days};if(v===cfg.max)delete d[day];else d[day]=v;cfg={...cfg,days:d};saveCfg("Opgeslagen: "+v+" fietsen op "+nice(day)+".")};
+$("#capDef").onchange=e=>{const v=Math.round(+e.target.value);if(!(v>=0&&v<=20)){e.target.value=cfg.max;return}cfg={...cfg,max:v};saveCfg("Opgeslagen: standaard "+v+" fietsen per lesdag.")};
+$("#closeDay").onclick=()=>{const c=cfg.closed.includes(day);cfg={...cfg,closed:c?cfg.closed.filter(x=>x!==day):[...cfg.closed,day]};saveCfg(c?"Lesdag weer geopend.":"Lesdag gesloten: cursisten kunnen er niet meer op reserveren.")};
+$("#print").onclick=()=>window.print();
+$("#reload").onclick=()=>loadAll(false);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("#app").hidden)loadAll(false)});
+boot().catch(()=>showLogin("Verbinding met de database mislukt. Probeer later opnieuw."));
+}
+}
+</script>
+</body>
+</html>
